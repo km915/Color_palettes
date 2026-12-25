@@ -34,7 +34,7 @@ h2{color:var(--glow);font-size:1.6rem;line-height:1.2}
 <header>
 <h1>Event color palettes</h1>
 <p>Click a color to copy its hex code, or copy a whole palette to paste into an AI tool.</p>
-<button class="copy" id="all">Copy all palettes for AI</button>
+<button class="copy" id="all">Copy all palettes</button>
 <nav id="nav"></nav>
 </header>
 <main id="main"></main>
@@ -77,7 +77,7 @@ function copy(text,label){
 E.forEach((e,i)=>{
   const s=document.createElement("section");s.id="e"+i;
   s.style.cssText=`--base:#${e.c[0][1]};--line:#${e.c[2][1]};--glow:#${e.c[3][1]};--hi:#${e.c[4][1]}`;
-  s.innerHTML=`<div class="top"><div><h2>${e.name}</h2><p class="sub">${e.sub}</p></div><button class="copy">Copy for AI</button></div><p class="vibe">${e.vibe}</p><div class="grid">${e.c.map(([n,h],j)=>`<button class="sw" data-h="#${h}" style="background:#${h};color:${lum(h)>.18?"#000":"#fff"}"><small>${roles[j]}</small><small>${n}</small><b>#${h}</b></button>`).join("")}</div>${e.glow?`<p class="note">Primary glow: ${e.glow.charAt(0).toLowerCase()+e.glow.slice(1)}.</p>`:""}${e.note?`<p class="note">Accent: ${e.note.charAt(0).toLowerCase()+e.note.slice(1)}.</p>`:""}`;
+  s.innerHTML=`<div class="top"><div><h2>${e.name}</h2><p class="sub">${e.sub}</p></div><button class="copy">Copy Palette</button></div><p class="vibe">${e.vibe}</p><div class="grid">${e.c.map(([n,h],j)=>`<button class="sw" data-h="#${h}" style="background:#${h};color:${lum(h)>.18?"#000":"#fff"}"><small>${roles[j]}</small><small>${n}</small><b>#${h}</b></button>`).join("")}</div>${e.glow?`<p class="note">Primary glow: ${e.glow.charAt(0).toLowerCase()+e.glow.slice(1)}.</p>`:""}${e.note?`<p class="note">Accent: ${e.note.charAt(0).toLowerCase()+e.note.slice(1)}.</p>`:""}`;
   s.querySelector(".copy").onclick=()=>copy(intro+prompt(e),e.name+" palette");
   s.querySelectorAll(".sw").forEach(b=>b.onclick=()=>copy(b.dataset.h,b.dataset.h));
   document.getElementById("main").appendChild(s);
