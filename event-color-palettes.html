@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event color palettes</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0c0d10;color:#eee;font:16px/1.5 'Space Grotesk',system-ui,sans-serif}
+header,main{max-width:1000px;margin:auto;padding:24px 16px}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.1;margin-bottom:8px}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.copy{background:var(--glow,#eee);color:var(--base,#111);font-weight:700;padding:9px 16px;border-radius:6px}
+header .copy{margin-top:16px}
+nav{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:20px}
+nav a{color:#ccc}
+section{background:var(--base);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:28px;scroll-margin-top:12px}
+.top{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}
+h2{color:var(--glow);font-size:1.6rem;line-height:1.2}
+.sub,.vibe{color:var(--hi)}
+.vibe{margin:6px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.sw{height:128px;border-radius:8px;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid #ffffff30}
+.sw small{font-size:.8rem;line-height:1.3}
+.sw b{font-size:1rem}
+.note{font-size:.85rem;color:var(--hi);margin-top:12px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 18px;border-radius:6px;opacity:0;pointer-events:none;width:max-content;max-width:90vw}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+<h1>Event color palettes</h1>
+<p>Click a color to copy its hex code, or copy a whole palette to paste into an AI tool.</p>
+<button class="copy" id="all">Copy all palettes for AI</button>
+<nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<div id="toast" role="status"></div>
+<script>
+const roles=["Base","UI / Lines (dark)","UI / Lines (mid)","Primary Glow","Highlight","Accent"];
+// name, subtitle, vibe, then [color name, hex] per role, then accent note
+const E=[
+["SINGULARITY","Already Assigned","Agentic AI, intelligence core, precision","Deep Midnight Slate:0B1A26|Dark Steel Blue:163245|Teal Blue:2E7294|Electric Cyan:4FD1F0|Ice Aqua:A8F0FF|Soft Amber Gold:E5A952",""],
+["DevHack 8.0","Web Dev Hackathon","Modern UI/UX, full-stack creativity, sleek code editors","Deep Indigo Void:110D24|Twilight Violet:241B4D|Muted Lavender:5842A6|Electric Violet:9B6BFF|Soft Lilac:E0D1FF|Crisp Mint:42F5B3","Echoes browser/UI success states"],
+["Build-a-Bot 4.0: Ascent","Rope-Climbing Robotics","Industrial mechanics, climbing gear, hardware grit","Dark Charcoal Bronze:1A120C|Burnt Umber:382315|Copper Rust:7A421D|Hazard Amber-Orange:FF8C24|Warm Cream Spark:FFD6A3|Steel Cyan:5CC4D6","Gives a metallic/sensor touch"],
+["BITHUNT 5.0","Coding & DSA Treasure Hunt","Golden treasure, high-stakes puzzle solving, luxury HUD","Obsidian Olive-Black:141208|Dark Brass:332B10|Antique Gold:735E1E|Cyber Gold:FFD038|Pale Champagne:FFF1B5|Deep Crimson:E84A5F","For “X marks the spot” markers"],
+["Synapse 2.0","Digital Twins / Parkinson's / PINNs","Bio-signals, neural waves, calm clinical precision","Deep Abyssal Teal:061A19|Dark Pine:0F3836|Seafoam Slate:237873|Bio-Teal:2EF2DE|Frost Mint:B8FFF7|Soft Coral:FF7E6B","Subtle nod to human biology/pulse"],
+["Chipathon","Processor Design & Verilog HDL","Classic silicon wafers, PCB traces, low-level logic","Deep Circuit Green:08170D|Dark Pine Board:12331E|Trace Green:26703E|PCB Neon Green:4CE67A|Pale Lime Core:C4FFD4|Brushed Gold:E6C25C","Resembles gold chip pins"],
+["Art Gallery","Digital Art Event","Creative expression, neon gallery, vibrant digital canvas","Deep Plum Shadow:1F0B19|Dark Wine:421735|Dusty Rose:8F306E|Hot Magenta:FF4DA6|Blush Pink:FFC7E3|Electric Aqua:47E6FF","Creates a striking vaporwave contrast"],
+["Arora 3.0","Satellite & Geospatial AI","Earth observation, orbital aurora, atmospheric data","Deep Nordic Navy:09191E|Dark Fjord:133640|Aurora Slate:286F7A|Aurora Emerald-Lime:6EF28C|Pale Aurora Mist:D4FFE0|Atmospheric Blue:4EA8FF","For orbital rings & oceans"],
+["Vini Vidi Vici","Cybersecurity CTF","Red-team hacking, terminal alerts, high intensity","Bloodstone Black:1C080A|Dark Crimson:3D1116|Alert Maroon:80222C|Cyber Red:FF3B4E|Rose Flash:FFC2C8|Terminal White-Grey:D9E2EC","Sharp contrast for flags/code"],
+["Tesseract","Tech Exhibition","4D geometry, holographic prism, flagship showcase","Midnight Pearl:101321|Deep Slate Indigo:222947|Iridescent Periwinkle:4D5E9E|Holographic Ice Blue:8CEBFF|Pure Starlight:F2F7FF|Prism Rose-Violet:D47AFF","Gives it an iridescent “all-events-combined” feel"]
+,
+["AlgoStrike","Heuristic Algorithms & Engineering","High-voltage speed, optimization graphs, laser-sharp precision","Deep Gunmetal Blue:0E1117|Dark Graphite:212836|Slate Steel:495875|Volt Chartreuse:D4FF29|Pale Volt:F2FFB8|Electric Cobalt:3B82F6","For nodes, vectors, and shortest-path highlights","Sharp, energetic electric yellow-green, distinct from Chipathon’s PCB green and BITHUNT’s gold"],
+["Trumble","Mock Stock Market Simulation","Trading terminal, candlestick charts, high-stakes market volatility","Deep Pine Obsidian:081412|Dark Slate Green:132B26|Muted Jade:28594F|Market Emerald:10E88A|Crisp Mint Flash:B5FFDC|Bear Market Coral-Red:FF4D6D","Naturally mirrors green/red stock tickers","Rich bull-market green, cooler and sleeker than Chipathon"],
+["Finance Workshop","Interactive Expert Finance Session","Modern private banking, polished clarity, authoritative and calm","Deep Espresso Slate:121012|Dark Taupe-Bronze:292421|Brushed Champagne:66584C|Warm Platinum-Rose:E8B89A|Soft Ivory:FFF2E8|Muted Steel Blue:6495B8","Adds a trustworthy, corporate edge","Refined metallic copper/rose-gold rather than loud neon"],
+["Starquest","Astronomy & Space Quiz","Deep space nebula, starlight, cosmic wonder","Abyssal Space Indigo:0B071A|Cosmic Plum:1E133D|Nebula Dusk:432B82|Starlight Periwinkle:7AA2FF|Supernova White:E8F0FF|Solar Flare Peach:FF9E64","Evokes distant stars, eclipses, and gas giants","Deeper, dreamier celestial blue-violet than DevHack’s electric violet and Singularity’s cyan"]
+].map(([name,sub,vibe,c,note,glow])=>({name,sub,vibe,note,glow,c:c.split("|").map(x=>x.split(":"))}));
+
+const prompt=e=>`Event: ${e.name} (${e.sub})
+Vibe: ${e.vibe}
+Color palette:
+`+e.c.map(([n,h],i)=>`- ${roles[i]}: ${n} #${h}${i==3&&e.glow?` (${e.glow})`:""}${i==5&&e.note?` (${e.note})`:""}`).join("\n");
+const intro="Use these color roles when designing. Base is the background.\n\n";
+const lum=h=>[0,2,4].reduce((s,i,k)=>{let v=parseInt(h.substr(i,2),16)/255;v=v<=.04045?v/12.92:((v+.055)/1.055)**2.4;return s+v*[.2126,.7152,.0722][k]},0);
+
+let timer;
+function say(m){const t=document.getElementById("toast");t.textContent=m;t.className="on";clearTimeout(timer);timer=setTimeout(()=>t.className="",1800)}
+function copy(text,label){
+  const fallback=()=>{const a=document.createElement("textarea");a.value=text;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();ok?say("Copied "+label):window.prompt("Copy this text:",text)};
+  navigator.clipboard?navigator.clipboard.writeText(text).then(()=>say("Copied "+label),fallback):fallback();
+}
+
+E.forEach((e,i)=>{
+  const s=document.createElement("section");s.id="e"+i;
+  s.style.cssText=`--base:#${e.c[0][1]};--line:#${e.c[2][1]};--glow:#${e.c[3][1]};--hi:#${e.c[4][1]}`;
+  s.innerHTML=`<div class="top"><div><h2>${e.name}</h2><p class="sub">${e.sub}</p></div><button class="copy">Copy for AI</button></div><p class="vibe">${e.vibe}</p><div class="grid">${e.c.map(([n,h],j)=>`<button class="sw" data-h="#${h}" style="background:#${h};color:${lum(h)>.18?"#000":"#fff"}"><small>${roles[j]}</small><small>${n}</small><b>#${h}</b></button>`).join("")}</div>${e.glow?`<p class="note">Primary glow: ${e.glow.charAt(0).toLowerCase()+e.glow.slice(1)}.</p>`:""}${e.note?`<p class="note">Accent: ${e.note.charAt(0).toLowerCase()+e.note.slice(1)}.</p>`:""}`;
+  s.querySelector(".copy").onclick=()=>copy(intro+prompt(e),e.name+" palette");
+  s.querySelectorAll(".sw").forEach(b=>b.onclick=()=>copy(b.dataset.h,b.dataset.h));
+  document.getElementById("main").appendChild(s);
+  document.getElementById("nav").insertAdjacentHTML("beforeend",`<a href="#e${i}">${e.name}</a>`);
+});
+document.getElementById("all").onclick=()=>copy(intro+E.map(prompt).join("\n\n"),"all palettes");
+</script>
+</body>
+</html>
